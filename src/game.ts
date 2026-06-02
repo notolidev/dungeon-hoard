@@ -1,9 +1,19 @@
 import fs from "fs";
 import readline from "readline";
 
+interface UserData {
+    username: string;
+    gold: number;
+    level: number;
+    xp: number;
+    enemiesSlain: number;
+    treesChopped: number;
+    oresMined: number;
+}
+
 let username: string;
 const userDataFilePath: string = "src/userData.json";
-let userData: object;
+let userData: UserData;
 
 const rl = readline.createInterface({
     input: process.stdin,
@@ -12,15 +22,66 @@ const rl = readline.createInterface({
 
 class Enemy {
     private health: number;
+    private attackDamage: number;
+    private amountOfGold: number;
 
-    public constructor(health: number) {
+    public constructor(
+        health: number,
+        attackDamage: number,
+        amountOfGold: number,
+    ) {
         this.health = health;
+        this.attackDamage = attackDamage;
+        this.amountOfGold = amountOfGold;
     }
+
+    public takeDamage(amount: number) {
+        this.health -= amount;
+        if (this.health < 0) {
+            this.health = 0;
+        }
+    }
+
+    public isDead(): boolean {
+        return this.health <= 0;
+    }
+
+    public getStats() {
+        return {
+            attackDamage: this.attackDamage,
+            health: this.health,
+            amountOfGold: this.amountOfGold,
+        };
+    }
+
+    public getAmountOfGold() {
+        return this.amountOfGold;
+    }
+}
+
+function randomNumberGenerator(min: number, max: number) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateLowLevelScrub() {
+    const health: number = randomNumberGenerator(30, 50);
+    const attackDamage: number = randomNumberGenerator(5, 10);
+    const amountOfGold: number = randomNumberGenerator(5, 15);
+
+    const lowLevelScrub: Enemy = new Enemy(health, attackDamage, amountOfGold);
+
+    return lowLevelScrub;
 }
 
 function mine() {}
 function chop() {}
-function battle() {}
+function battle() {
+    if (userData.level <= 5) {
+        let enemy: Enemy = generateLowLevelScrub();
+
+        console.log(enemy.getStats());
+    }
+}
 
 function gameLoop() {
     console.log(userData);
