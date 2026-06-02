@@ -77,9 +77,47 @@ function mine() {}
 function chop() {}
 function battle() {
     if (userData.level <= 5) {
-        let enemy: Enemy = generateLowLevelScrub();
+        const enemy = generateLowLevelScrub();
+        let playerHealth = 100;
 
-        console.log(enemy.getStats());
+        function playerTurn() {
+            if (playerHealth <= 0) {
+                console.log("You died!");
+                return;
+            }
+
+            const playerDamage: number = randomNumberGenerator(5, 15);
+
+            rl.question(
+                `Enemy: ${enemy.getStats().health} HP. "A" to attack: `,
+                (option) => {
+                    if (option.toLowerCase() === "a") {
+                        enemy.takeDamage(playerDamage);
+                        console.log(
+                            `You have dealt ${playerDamage} damage to the Enemy. Their health: ${enemy.getStats().health}`,
+                        );
+                    }
+                    enemyTurn();
+                },
+            );
+        }
+
+        function enemyTurn() {
+            if (enemy.isDead()) {
+                console.log(
+                    `You win! The Enemy dropped ${enemy.getAmountOfGold()} gold.`,
+                );
+                return;
+            }
+
+            playerHealth -= enemy.getStats().attackDamage;
+            console.log(
+                `The Enemy dealt ${enemy.getStats().attackDamage} damage to you. Your health is: ${playerHealth}`,
+            );
+            playerTurn();
+        }
+
+        playerTurn();
     }
 }
 
